@@ -1,0 +1,28 @@
+Input / Output
+Input: productId, quantity, userId
+Output:
+Giữ hàng (reserve) trong 15 phút
+Thanh toán thành công → trừ kho vĩnh viễn
+ Hết thời gian / hủy → hoàn kho
+️ Vấn đề chính
+Không thể dùng Transaction kéo dài 15 phút → dễ deadlock, treo DB
+Cần tách:
+Reserve (ngắn)
+Release (async)
+ Giải pháp 1 – Transaction + trạng thái PENDING
+Khi checkout:
+Tạo Order = PENDING
+Trừ stock ngay
+Nếu thanh toán → SUCCESS
+Nếu timeout → cần job xử lý
+
+  Nhược: vẫn cần cơ chế xử lý timeout riêng
+
+ Giải pháp 2 – Scheduled Task (khuyến nghị)
+Khi checkout:
+Trừ kho + tạo order PENDING + lưu expireTime
+Cron job chạy mỗi phút:
+Tìm order hết hạn
+Hoàn kho
+
+ Phù hợp hệ thống lớn, không giữ transaction lâu

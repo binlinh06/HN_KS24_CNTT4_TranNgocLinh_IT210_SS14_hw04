@@ -1,0 +1,13 @@
+Khi user checkout:
+Begin transaction
+Lock product
+Kiểm tra stock
+Trừ stock
+Tạo order PENDING + expireTime = now + 15 phút
+Commit
+Job tự động:
+Lấy danh sách order hết hạn
+Với mỗi order:
+Hoàn stock
+Set status = CANCELLED
+Commit
